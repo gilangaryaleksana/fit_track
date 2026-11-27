@@ -16,6 +16,7 @@ const _movementThresholdMetersPerSecond = 0.5;
 ///   counts as active time, so calories become duration-based.
 class TrackingTaskHandler extends TaskHandler {
   Position? _lastPosition;
+  StreamSubscription<Position>? _positionSubscription;
   double _distanceMeters = 0;
   int _accumulatedSeconds = 0;
   int _movingSeconds = 0;
@@ -61,6 +62,20 @@ class TrackingTaskHandler extends TaskHandler {
         'Aktivitas';
     _tickStart = timestamp;
     _lastTickTime = timestamp;
+
+    if (_useGps) {
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: LocationSettings(
+          accuracy: _accuracy,
+          distanceFilter: 3,
+        ),
+      ).listen((position) {
+        FlutterForegroundTask.sendDataToMain({
+          'lat': position.latitude,
+          'lng': position.longitude,
+        });
+      });
+    }
   }
 
   @override
@@ -133,8 +148,6 @@ class TrackingTaskHandler extends TaskHandler {
       );
 
       FlutterForegroundTask.sendDataToMain({
-        if (position != null) 'lat': position.latitude,
-        if (position != null) 'lng': position.longitude,
         'distanceMeters': _distanceMeters,
         'elapsedSeconds': elapsedSeconds,
         'movingSeconds': _movingSeconds,
@@ -145,7 +158,9 @@ class TrackingTaskHandler extends TaskHandler {
   }
 
   @override
-  Future<void> onDestroy(DateTime timestamp) async {}
+  Future<void> onDestroy(DateTime timestamp) async {
+    await _positionSubscription?.cancel();
+  }
 
   String _formatDuration(int totalSeconds) {
     final h = (totalSeconds ~/ 3600).toString().padLeft(2, '0');
