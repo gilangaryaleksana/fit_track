@@ -72,7 +72,6 @@ class HomeScreen extends StatefulWidget {
 class HomeScreenState extends State<HomeScreen> {
   final _db = DatabaseHelper.instance;
   String _userName = '';
-  String? _avatarInitials;
   String? _avatarPath;
   double _totalCalories = 0;
   int _totalMinutes = 0;
@@ -110,7 +109,6 @@ class HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() {
       _userName = user?.name ?? '';
-      _avatarInitials = user?.avatarInitials;
       _avatarPath = user?.avatarPath;
       _totalCalories = total;
       _totalMinutes =
@@ -193,7 +191,6 @@ class HomeScreenState extends State<HomeScreen> {
         surfaceTintColor: Colors.transparent,
         title: _GreetingRow(
           name: _userName,
-          avatarInitials: _avatarInitials,
           avatarPath: _avatarPath,
           now: now,
           onProfileTap: widget.onProfileTap,
@@ -256,13 +253,11 @@ class HomeScreenState extends State<HomeScreen> {
 
 class _GreetingRow extends StatelessWidget {
   final String name;
-  final String? avatarInitials;
   final String? avatarPath;
   final DateTime now;
   final VoidCallback? onProfileTap;
   const _GreetingRow({
     required this.name,
-    required this.avatarInitials,
     required this.avatarPath,
     required this.now,
     required this.onProfileTap,
@@ -272,14 +267,6 @@ class _GreetingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = name.trim().isEmpty ? 'Pengguna' : name.trim();
     final hasAvatar = avatarPath != null && File(avatarPath!).existsSync();
-    final initial = avatarInitials?.trim().isNotEmpty == true
-        ? avatarInitials!.trim().toUpperCase()
-        : shown
-            .split(RegExp(r'\s+'))
-            .where((part) => part.isNotEmpty)
-            .take(2)
-            .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
-            .join();
 
     return Row(
       children: [
@@ -302,33 +289,24 @@ class _GreetingRow extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [_teal, _tealDark],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
                           image: hasAvatar
                               ? DecorationImage(
                                   image: FileImage(File(avatarPath!)),
                                   fit: BoxFit.cover,
                                 )
                               : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: _teal.withValues(alpha: 0.4),
-                              blurRadius: 12,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
                         ),
                         child: hasAvatar
                             ? null
-                            : Text(
-                                initial,
-                                style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white),
+                            : Icon(
+                                Icons.person_outline,
+                                size: 22,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                       ),
                       const SizedBox(width: 11),

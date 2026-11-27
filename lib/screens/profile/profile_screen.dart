@@ -218,18 +218,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _formatNumber(double value) =>
       value == value.roundToDouble() ? value.toInt().toString() : '$value';
 
-  String _initialsFor(String name) {
-    final customInitials = _initialsController.text.trim();
-    if (customInitials.isNotEmpty) return customInitials.toUpperCase();
-    return name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
-        .join();
-  }
-
   Future<void> _saveProfile() async {
     final existing = _user;
     if (existing == null) {
@@ -423,6 +411,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     errorText: fieldErrors['current_password'],
                   ),
                 ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: newPasswordController,
                   obscureText: true,
@@ -431,6 +420,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     errorText: fieldErrors['new_password'],
                   ),
                 ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: confirmationController,
                   obscureText: true,
@@ -710,7 +700,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                         _ProfileHeader(
                           name: _nameController.text,
-                          initials: _initialsFor(_nameController.text),
                           avatarPath: _avatarPath,
                           onTap: _pickAvatar,
                           onRemove: _avatarPath == null ? null : _removeAvatar,
@@ -786,14 +775,12 @@ class _DailyTotals {
 
 class _ProfileHeader extends StatelessWidget {
   final String name;
-  final String initials;
   final String? avatarPath;
   final VoidCallback onTap;
   final VoidCallback? onRemove;
 
   const _ProfileHeader({
     required this.name,
-    required this.initials,
     required this.avatarPath,
     required this.onTap,
     required this.onRemove,
@@ -821,14 +808,10 @@ class _ProfileHeader extends StatelessWidget {
                       hasAvatar ? FileImage(File(avatarPath!)) : null,
                   child: hasAvatar
                       ? null
-                      : Text(
-                          initials.isEmpty ? 'P' : initials,
-                          style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      : Icon(
+                          Icons.person_outline,
+                          color:
+                              Theme.of(context).colorScheme.onPrimaryContainer,
                         ),
                 ),
               ),
